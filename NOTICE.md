@@ -16,3 +16,4 @@ Some nodes are ported from open-source packs. Each was renamed and adapted to th
 | ComfyUI-TeaCache | Copyright 2024 TeaCache | Apache-2.0 | ported into SY nodes: `nodes/sy_h3_speed.py` and helpers `nodes/_sy_h3_*.py` (H3 speed optimizer and low-VRAM helper). The optional sparse kernel is not bundled |
 | ComfyUI-MiniMaxH3-TemporalWindow-SpatialTiles | mo-akkakk | MIT | ported into an SY helper: `nodes/_sy_h3_windows.py` (time windows for H3 Tile Refine SY) |
 | ComfyUI-H3-Continuous | Loop Forge | MIT | ported into SY nodes: `nodes/sy_h3_chain.py` and helpers `nodes/_sy_h3chain_*.py` (H3 Chain Settings, Render Segment, Chain To Video, Repair Segment, Load Session). Needs the MiniMax H3 model files at run time |
+| ComfyUI-Steppe | TensorForger | MIT | ported into an SY node: `nodes/sy_steppe_upscale.py` with the model code in `nodes/_sy_steppe/` (Steppe Latent Upscale SY). The trained model files are not bundled; users download them themselves |
