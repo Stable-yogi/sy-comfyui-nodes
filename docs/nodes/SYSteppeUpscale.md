@@ -10,6 +10,8 @@ Source: `nodes/sy_steppe_upscale.py` (model code in `nodes/_sy_steppe/`, MIT, se
 
 **Needs:** `steppe_wan_2_1_200M_1step.safetensors` and/or `steppe_flux_2_200M_1step.safetensors` in `models/latent_upscale_models`. The node checks each file against its released checksum.
 
+**Best on:** Krea 2 (tested: colours stay as they were). On MOSS-Image the FLUX.2 file makes skin warmer and stronger in colour (tested at every hff value), so for MOSS-Image a trained-model upscale is the better pick for now.
+
 **Tip:** after 4x use VAE Decode (Tiled); a 4x latent is too big for the plain VAE Decode on most cards.
 
 **Refuses:** a latent with another channel count (SD 1.5, SDXL, FLUX.1), a model file of the wrong family, a missing or damaged file. Each with a plain message.
