@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.28.0
+- New node Steppe Latent Upscale SY: makes the latent 2x or 4x bigger in one step, between the sampler and VAE Decode, with no second sampling pass. It picks the right model from the latent by itself (Krea 2, Qwen-Image, Wan, MOSS-Image, FLUX.2). Credits in NOTICE.md.
+
 ## 1.27.2
 - Tested on ComfyUI v0.46.4: all nodes pass the four master test workflows, and every workflow loads. No node changes.
 
