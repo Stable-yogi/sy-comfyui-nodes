@@ -8,7 +8,14 @@ except ImportError:  # run as a plain file by the selftest
     from _sy_common import category, register
 
 MULTIPLE = 32
-SIZES = {"4 MP (fast)": 4.0, "8 MP (more detail)": 8.0, "16 MP (best, slow)": 16.0}
+SIZES = {"4 MP (fast)": 4.0, "8 MP (more detail)": 8.0}
+# Old saved workflows may still hold a size that was removed; they get the nearest size that is left.
+OLD_SIZES = {"16 MP (best, slow)": "8 MP (more detail)"}
+
+
+def pick_size(size):
+    """Pure function. A size name that is still offered (old names map to the nearest one left)."""
+    return OLD_SIZES.get(size, size)
 
 # key, kind, words used in the prompt
 VIEWS = (
@@ -116,6 +123,7 @@ def plan_layout(views):
 
 def sheet_size(aspect, size, multiple=MULTIPLE):
     """Pure function. (width, height) near the megapixels of `size` for a sheet of shape `aspect` (width / height)."""
+    size = pick_size(size)
     if size not in SIZES:
         raise ValueError("unknown size %r; pick one of: %s" % (size, ", ".join(SIZES)))
     if aspect <= 0:
@@ -274,7 +282,7 @@ class SYH3SheetDesigner:
     def INPUT_TYPES(cls):
         return {"required": {
                     "preset": (list(PRESETS), {"default": list(PRESETS)[0], "tooltip": "Which views the sheet shows. Custom reads the views box."}),
-                    "size": (list(SIZES), {"default": list(SIZES)[0], "tooltip": "How many megapixels the whole sheet has. More = sharper faces, slower."}),
+                    "size": (list(SIZES), {"default": list(SIZES)[0], "tooltip": "How many megapixels the whole sheet has. 8 MP gives sharper faces but takes longer."}),
                     "style": (list(STYLES), {"default": "as in the picture", "tooltip": "Keep the look of your picture, or turn the character into another style."}),
                     "use_layout_guide": ("BOOLEAN", {"default": True, "tooltip": "On: the prompt says to follow the layout guide (connect it as image_2). Off: layout in words only."}),
                 },
@@ -282,6 +290,13 @@ class SYH3SheetDesigner:
                     "views": ("STRING", {"default": "", "multiline": False, "tooltip": "Only for the Custom preset. Comma separated, e.g. face_front, body_front, hands. A wrong word shows the full list."}),
                     "notes": ("STRING", {"default": "", "multiline": True, "tooltip": "Optional extra words about the character, added at the end of the prompt."}),
                 }}
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, size=None, **kwargs):
+        # Lets old saved workflows with a removed size still run (they get the nearest size left).
+        if size is not None and pick_size(size) not in SIZES:
+            return "unknown size %r; pick one of: %s" % (size, ", ".join(SIZES))
+        return True
 
     def run(self, preset, size, style, use_layout_guide, views="", notes=""):
         import torch

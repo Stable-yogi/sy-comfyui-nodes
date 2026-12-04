@@ -46,6 +46,10 @@ def run():
         assert abs(w * h / 1048576.0 - mp) / mp < 0.05, (size, w, h); n += 1
         assert w > h; n += 1
     assert _raises(m.sheet_size, 1.0, "3 MP"); n += 1
+    assert list(m.SIZES) == ["4 MP (fast)", "8 MP (more detail)"]; n += 1  # 16 MP was removed
+    assert m.sheet_size(sw / sh, "16 MP (best, slow)") == m.sheet_size(sw / sh, "8 MP (more detail)"); n += 1  # old workflows
+    assert m.SYH3SheetDesigner.VALIDATE_INPUTS(size="16 MP (best, slow)") is True; n += 1
+    assert m.SYH3SheetDesigner.VALIDATE_INPUTS(size="3 MP") is not True; n += 1
     # prompt
     p = m.build_prompt(std)
     assert "<Picture 1>" in p and "<Picture 2>" in p; n += 1
