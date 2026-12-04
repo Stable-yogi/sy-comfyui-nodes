@@ -3,6 +3,7 @@
 ## Unreleased (not tested on pictures yet, waiting for the owner)
 - New node SamplerPlus SY: one sampler with presets for Krea 2 and MOSS, plus parts you can switch on one by one (fresh noise window, detail nudge, restart, guidance window, calmer start noise). Adds sy_sampler and sy_sampler_clean to the KSampler list. Credits in docs/SAMPLER-PLUS.md.
 - H3 Sheet Designer SY: the size list is now 4 MP and 8 MP. Saved workflows that still ask for 16 MP run at 8 MP instead of stopping with an error.
+- New nodes for removing a person from a video: Mask Colour Fill SY (paints the masked area one flat colour), Clean Plate SY (builds a clean background frame from the frames where the area is free) and Video Patch Paste SY (puts a redrawn clip back into the original so only the masked area changes, with colour match, grain match, small-shift fix and a steadier edge).
 
 ## 1.28.0
 - New node Steppe Latent Upscale SY: makes the latent 2x or 4x bigger in one step, between the sampler and VAE Decode, with no second sampling pass. It picks the right model from the latent by itself (Krea 2, Qwen-Image, Wan, MOSS-Image, FLUX.2). Credits in NOTICE.md.
