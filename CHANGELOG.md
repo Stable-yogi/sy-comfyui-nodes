@@ -6,6 +6,8 @@
 - New nodes for removing a person from a video: Mask Colour Fill SY (paints the masked area one flat colour), Clean Plate SY (builds a clean background frame from the frames where the area is free) and Video Patch Paste SY (puts a redrawn clip back into the original so only the masked area changes, with colour match, grain match, small-shift fix and a steadier edge).
 - New nodes for restoring old photos: Restore Prompt SY (writes the repair instruction from tick boxes: damage, dust, fading, blur, colourise off / natural / true to the era), Scratch Mask SY (a map of scratches, dust and flaking, best from what the AI repaired), Keep Original Detail SY (gives faces their own detail back from the scan, except the damaged spots), Face Match Check SY and Face Match Report SY (PASS or WARN per photo: are the faces still the same people) and Load Folder As List SY (a whole folder in one queue press).
 - New workflow SY - Restore Old Photos Free v1 (workflows/restore): one scan in, Qwen Image 2.1 Edit repairs it in 4 steps, faces stay true, a face check and a before/after.
+
+## 1.29.0
 - New node H3 Engine SY: one switch between Create Video and Save Video. ComfyUI renders as before; Tela sends the same MiniMax H3 job (model, LoRAs, steps, seed, prompt, size, frames, first and last frame or reference pictures) to a Tela server you run yourself on this computer and brings the video back with sound. If Tela is not running, or the job uses a guide video, ComfyUI renders as usual and the info output says why.
 
 ## 1.28.0
