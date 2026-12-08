@@ -7,6 +7,9 @@
 - New nodes for restoring old photos: Restore Prompt SY (writes the repair instruction from tick boxes: damage, dust, fading, blur, colourise off / natural / true to the era), Scratch Mask SY (a map of scratches, dust and flaking, best from what the AI repaired), Keep Original Detail SY (gives faces their own detail back from the scan, except the damaged spots), Face Match Check SY and Face Match Report SY (PASS or WARN per photo: are the faces still the same people) and Load Folder As List SY (a whole folder in one queue press).
 - New workflow SY - Restore Old Photos Free v1 (workflows/restore): one scan in, Qwen Image 2.1 Edit repairs it in 4 steps, faces stay true, a face check and a before/after.
 
+## 1.30.0
+- New nodes H3 Motion Guide SY and H3 Long Motion SY: give a new person the moves of your video. The guide node hides the old person behind a grey depth shape, and the draw node makes the video in windows of the same size, each one opening on the real end of the one before. Needs the depth model depth_anything_3_small.safetensors in models/geometry_estimation (from Comfy-Org/Depth-Anything-3 on Hugging Face, Apache-2.0).
+
 ## 1.29.1
 - H3 Repair Segment SY: no more flash at the end of a repaired shot. The last frames could come out too bright. The repaired shot now fades into the saved frames that the next shot opens on.
 
