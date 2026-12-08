@@ -458,6 +458,22 @@ def run_chain_to_video(chain, crf, stabilize=0.0):
     return (VideoFromFile(out_path), out_path)
 
 
+def keep_ending(new, tail, soft=5):
+    """Pure function. The repaired frames [n, h, w, c] with their pinned ending replaced by the saved handoff frames.
+    The model draws a pinned ending in the right pose but can draw it too bright, and the next segment opens on the saved
+    frames, so a flash shows at the join. The first ``soft`` frames of the ending fade from the new picture to the saved one."""
+    count = int(tail.shape[0])
+    start = int(new.shape[0]) - count
+    soft = min(soft, count // 2)  # a short ending must not be all fade
+    out = new.clone()
+    # ComfyUI rounds colours down when it saves a video; one 8 bit step back keeps the light the same.
+    out[start:] = (tail.to(out) + 1.0 / 255.0).clamp(0.0, 1.0)
+    for i in range(soft):
+        part = (i + 1.0) / (soft + 1.0)
+        out[start + i] = new[start + i] * (1.0 - part) + out[start + i] * part
+    return out
+
+
 def run_repair_segment(settings, session_name, segment_number, prompt, seconds,
                        handoff_seconds, seed_override, pin_ending, model=None, images=None,
                        videos=None, video_audios=None, audios=None):
@@ -509,6 +525,12 @@ def run_repair_segment(settings, session_name, segment_number, prompt, seconds,
     pbar = comfy.utils.ProgressBar(1)
     images_out, audio_out, samples = engine.render_segment(
         settings, resolved, start_anchor=start_anchor, end_anchor=end_anchor)
+    if end_anchor is not None:
+        saved = video_io.load_clip(own_tail)[0]
+        if saved.shape[1:] == images_out.shape[1:]:
+            images_out = keep_ending(images_out, saved)
+        else:
+            common.log("the saved ending has another picture size, so the new ending is kept as drawn")
     engine.push_preview(pbar, images_out[-1], 1, 1)
 
     target = sess.segment_path(index)

@@ -384,4 +384,17 @@ def _tensor_checks(ok):
     clamped = engine.arrest_drift(anchor, wild, current, 1.0)
     shift = (clamped["video_latent"] - anchor["video_latent"]).mean(dim=(0, 2, 3, 4))
     chk(bool((shift.abs() <= wild["std"] * 0.35 + 1e-4).all()))
+
+    # a repaired shot ends on the saved handoff frames, faded in, and never on the drawn (too bright) ones
+    step = 1.0 / 255.0
+    drawn, saved = torch.full((20, 4, 6, 3), 0.6), torch.full((8, 4, 6, 3), 0.5)
+    kept = m.keep_ending(drawn, saved)
+    chk(kept.shape == drawn.shape and bool((drawn == 0.6).all()))
+    chk(torch.equal(kept[:12], drawn[:12]))
+    chk(torch.allclose(kept[17:], saved[:3] + step))
+    light = kept[11:18].mean(dim=(1, 2, 3))
+    chk(bool((light[1:] < light[:-1]).all()) and float((light[:-1] - light[1:]).max()) < 0.02)
+    short = m.keep_ending(drawn, saved[:5])
+    chk(torch.equal(short[:15], drawn[:15]) and torch.allclose(short[17:], saved[:3] + step))
+    chk(float(m.keep_ending(drawn, torch.ones(8, 4, 6, 3)).max()) <= 1.0)
     return 0
