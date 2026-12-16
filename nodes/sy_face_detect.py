@@ -1,6 +1,7 @@
 """Face Detect SY: finds faces in a picture and returns a mask (box or ellipse) plus the box list.
 Chain: Face Detect SY -> Inpaint Crop SY -> sampler -> Inpaint Stitch SY. No face found gives an empty mask, no error."""
 import math
+from pathlib import Path
 
 try:
     from ._sy_common import category, register
@@ -211,10 +212,22 @@ def detect_haar(cv2, bgr, threshold, min_face):
     neighbours = haar_min_neighbors(threshold)
     size = max(8, int(round(min_face * sx)))
     rows = []
+    cascade_dir = getattr(getattr(cv2, "data", None), "haarcascades", None)
     for name in HAAR_FILES:
-        cascade = cv2.CascadeClassifier(cv2.data.haarcascades + name)
+        path = Path(cascade_dir) / name if cascade_dir else None
+        error = (
+            f"OpenCV could not load its built-in face detector file {name}. "
+            "Check the OpenCV packages in ComfyUI's Python environment for overlapping "
+            "installations, then reinstall a single compatible OpenCV package with Haar cascade data."
+        )
+        if path is None or not path.is_file():
+            raise ValueError(error)
+        try:
+            cascade = cv2.CascadeClassifier(str(path))
+        except (cv2.error, SystemError) as exc:
+            raise ValueError(error) from exc
         if cascade.empty():
-            raise ValueError("the built-in face file %s was not found inside the opencv package; reinstall opencv-python-headless" % name)
+            raise ValueError(error)
         found, _levels, weights = cascade.detectMultiScale3(gray, scaleFactor=1.1, minNeighbors=neighbours,
                                                            minSize=(size, size), outputRejectLevels=True)
         for i in range(len(found)):

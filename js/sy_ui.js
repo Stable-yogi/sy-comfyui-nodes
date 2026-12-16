@@ -325,9 +325,6 @@ app.registerExtension({
   commands: [
     { id: "SY.ToggleHelp", icon: "pi pi-question-circle", label: "SY Nodes: open or close help", function: () => openHelp() },
   ],
-  keybindings: [
-    { commandId: "SY.ToggleHelp", combo: { key: "h", alt: true } },
-  ],
   getNodeMenuItems(node) {
     if (!node?.type?.startsWith(PREFIX) || !LiteGraph.registered_node_types?.[node.type]?.nodeData) return [];
     return [null, { content: "SY help for this node", callback: () => openHelp(node.type) }];
